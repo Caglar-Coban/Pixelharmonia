@@ -30,7 +30,8 @@ def _sina(pencere, konser, dosya):
     try:
         for _ in range(120):
             time.sleep(.5)
-            durum = pencere.evaluate_js("document.documentElement.dataset.sina || (globalThis.sina && (globalThis.sina(), '')) || ''")
+            # evaluate_js metni eval ile çalıştırır, sayfanın güvenlik kuralı da bunu Linux ve macOS'ta engeller.
+            durum = pencere.run_js("document.documentElement.dataset.sina || (globalThis.sina && (globalThis.sina(), '')) || ''")
             if durum and durum != "...":
                 sonuc = {**json.loads(durum), "sistem": sys.platform, "araclar": [a["saglayici"] for a in konser.katalog if a["kurulu"]]}
                 break

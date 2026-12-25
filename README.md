@@ -109,7 +109,7 @@ On Windows and Linux, keep the folder together when you move it. The macOS app i
 ## Credits
 
 - **[Orchestra](https://github.com/poyrazpala/orchestra)** by **Poyraz Pala**, MIT: provider engine, Chief loop and quota readers. [Details](pixelharmonia/engine/README.md) · [License](pixelharmonia/engine/LICENSE)
-- Instrument recordings: FluidR3 GM, CC BY 3.0. The song *Orchestra* was made for this project by a friend and is not under the MIT License. [Details](web/ses/KAYNAK.md)
+- Instrument recordings: FluidR3 GM, CC BY 3.0. The song *Orchestra* is by Poyraz Pala and is not under the MIT License. [Details](web/ses/KAYNAK.md)
 - MP3 decoding on Linux: [mpg123-decoder](https://github.com/eshaz/wasm-audio-decoders), MIT, with mpg123, LGPL 2.1
 - Typeface: [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), OFL 1.1
 - Model logos: [LobeHub Icons](https://github.com/lobehub/lobe-icons), MIT. Names and logos belong to their owners, and this project is not affiliated with them. [Details](web/logo/KAYNAK.md)

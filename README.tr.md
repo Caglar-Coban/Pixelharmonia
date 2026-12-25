@@ -60,6 +60,6 @@ Gerçek konserler Windows 11'de Claude Code ve Antigravity ile yapıldı. macOS 
 ## Teşekkür ve lisans
 
 - **[Orchestra](https://github.com/poyrazpala/orchestra)**, **Poyraz Pala**, MIT: sağlayıcı motoru, şef döngüsü ve kota okuma. [Lisans](pixelharmonia/engine/LICENSE)
-- Çalgı kayıtları: FluidR3 GM, CC BY 3.0 ([ayrıntı](web/ses/KAYNAK.md)). Yazı tipi: Pixelify Sans, OFL 1.1. Logolar: LobeHub Icons, MIT ([ayrıntı](web/logo/KAYNAK.md)); adlar ve logolar sahiplerinindir.
+- *Orchestra* şarkısı: **Poyraz Pala**; MIT lisansına dahil değildir. Çalgı kayıtları: FluidR3 GM, CC BY 3.0 ([ayrıntı](web/ses/KAYNAK.md)). Yazı tipi: Pixelify Sans, OFL 1.1. Logolar: LobeHub Icons, MIT ([ayrıntı](web/logo/KAYNAK.md)); adlar ve logolar sahiplerinindir.
 
 [MIT](LICENSE) © 2026 Caglar Coban. Orchestra'dan alınan bölümler MIT © 2026 Poyraz Pala.

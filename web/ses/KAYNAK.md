@@ -1,3 +1,3 @@
 `ornekler.json`: recordings from the FluidR3 GM soundfont, taken from the MIDI.js Soundfonts collection (https://github.com/gleitz/midi-js-soundfonts), [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/us/). Changes: only the notes used in the piece were kept, and neighbouring notes are pitch-shifted during playback. The piece itself (`src/muzik.js`) was written for this project.
 
-`orchestra.mp3`: "Orchestra", a song made for the Orchestra project by a friend of the author. Re-encoded from 320 to 192 kbit/s, otherwise unchanged. It is not covered by the MIT License of the code.
+`orchestra.mp3`: "Orchestra", a song by [Poyraz Pala](https://github.com/poyrazpala), made for the Orchestra project. Re-encoded from 320 to 192 kbit/s, otherwise unchanged. It is not covered by the MIT License of the code.
