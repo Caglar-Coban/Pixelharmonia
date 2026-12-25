@@ -71,7 +71,20 @@ Up to three sections read at the same time. A section that writes plays alone.
 
 </details>
 
-## Take your seat
+## Download
+
+| System | File | How to open |
+|---|---|---|
+| Windows 10/11 | [Pixelharmonia-Windows.zip](https://github.com/Caglar-Coban/Pixelharmonia/releases/latest/download/Pixelharmonia-Windows.zip) | Unzip, then run `Pixelharmonia.exe`. If SmartScreen appears: **More info**, **Run anyway** |
+| Mac with Apple chip | [Pixelharmonia-macOS-AppleSilicon.zip](https://github.com/Caglar-Coban/Pixelharmonia/releases/latest/download/Pixelharmonia-macOS-AppleSilicon.zip) | Open it once, then allow it under System Settings, **Privacy & Security**, **Open Anyway** |
+| Mac with Intel chip | [Pixelharmonia-macOS-Intel.zip](https://github.com/Caglar-Coban/Pixelharmonia/releases/latest/download/Pixelharmonia-macOS-Intel.zip) | Same as above |
+| Linux (x64) | [Pixelharmonia-Linux.tar.gz](https://github.com/Caglar-Coban/Pixelharmonia/releases/latest/download/Pixelharmonia-Linux.tar.gz) | `tar xzf Pixelharmonia-Linux.tar.gz && Pixelharmonia/Pixelharmonia` |
+
+The warnings appear because the app is not signed with a paid certificate. The packages are built from this repository by GitHub Actions. You also need at least one signed-in tool: [Claude Code](https://code.claude.com/docs) or [Antigravity](https://antigravity.google). If the window does not open on Linux, install `libxcb-cursor0`.
+
+[All versions](https://github.com/Caglar-Coban/Pixelharmonia/releases)
+
+## Build from source
 
 You need Python 3.10+, Node.js to build the interface, and at least one signed-in tool: [Claude Code](https://code.claude.com/docs) or [Antigravity](https://antigravity.google).
 
@@ -94,7 +107,7 @@ This opens the app in your browser.
 | macOS | `sh paket/derle.sh` | `dist/Pixelharmonia.app` |
 | Linux | `sh paket/derle.sh` | `dist/Pixelharmonia/Pixelharmonia` |
 
-On Windows and Linux, keep the folder together when you move it. The macOS app is not signed, so the first time you may have to allow it under System Settings, Privacy & Security.
+On Windows and Linux, keep the folder together when you move it.
 
 **Translations** live in `pixelharmonia/diller/`, one JSON file per language. Corrections by native speakers are welcome.
 

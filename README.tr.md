@@ -40,7 +40,20 @@ Pixelharmonia, yapay zekâ ajanlarından bir ekip yönettiğin masaüstü uygula
 
 25 Aralık 2026 denememizde `agy --sandbox` Windows'ta klasörün dışına yazabildi. Bu yüzden her sistemde dosyaları doğrudan yalnız Claude düzenler; diğer modellerin değişikliğini, yolu denetleyip Pixelharmonia yazar.
 
-## Kurulum
+## İndir
+
+| Sistem | Dosya | Nasıl açılır |
+|---|---|---|
+| Windows 10/11 | [Pixelharmonia-Windows.zip](https://github.com/Caglar-Coban/Pixelharmonia/releases/latest/download/Pixelharmonia-Windows.zip) | Zip'i çıkar, `Pixelharmonia.exe` dosyasını aç. SmartScreen çıkarsa: **Ek bilgi**, **Yine de çalıştır** |
+| Apple işlemcili Mac | [Pixelharmonia-macOS-AppleSilicon.zip](https://github.com/Caglar-Coban/Pixelharmonia/releases/latest/download/Pixelharmonia-macOS-AppleSilicon.zip) | Bir kez aç, sonra Sistem Ayarları, **Gizlilik ve Güvenlik** bölümünden izin ver |
+| Intel işlemcili Mac | [Pixelharmonia-macOS-Intel.zip](https://github.com/Caglar-Coban/Pixelharmonia/releases/latest/download/Pixelharmonia-macOS-Intel.zip) | Üsttekiyle aynı |
+| Linux (x64) | [Pixelharmonia-Linux.tar.gz](https://github.com/Caglar-Coban/Pixelharmonia/releases/latest/download/Pixelharmonia-Linux.tar.gz) | `tar xzf Pixelharmonia-Linux.tar.gz && Pixelharmonia/Pixelharmonia` |
+
+Uyarılar, uygulama ücretli bir sertifikayla imzalanmadığı için çıkar. Paketleri bu depodan GitHub Actions derler. Giriş yapılmış en az bir araç da gerekir: Claude Code ya da Antigravity.
+
+[Bütün sürümler](https://github.com/Caglar-Coban/Pixelharmonia/releases)
+
+## Kaynaktan kurulum
 
 Gerekenler: Python 3.10+, arayüzü derlemek için Node.js ve giriş yapılmış Claude Code ya da Antigravity.
 
