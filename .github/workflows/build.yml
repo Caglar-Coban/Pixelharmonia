@@ -1,0 +1,66 @@
+name: Build and test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows }
+          - { os: macos-latest, name: macOS-AppleSilicon }
+          - { os: ubuntu-24.04, name: Linux }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: python -m unittest tests.test_konser tests.test_yazma -v
+      - name: Libraries for the Linux window
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libnss3 libasound2t64 libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxkbfile1 libxdamage1 libxcomposite1 libxrandr2 libxtst6
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: paket\derle.cmd
+      - name: Package (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: NO_WEB=1 sh paket/derle.sh
+      # The real packaged window opens, loads the interface, decodes the instruments and plays the song.
+      - name: Self-test of the packaged app
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Windows) APP=dist/Pixelharmonia/Pixelharmonia.exe ;;
+            macOS) APP=dist/Pixelharmonia.app/Contents/MacOS/Pixelharmonia ;;
+            Linux) APP=dist/Pixelharmonia/Pixelharmonia; export QT_QPA_PLATFORM=offscreen ;;
+          esac
+          "$APP" --self-test result.json || true
+          cat result.json
+          python -c "import json; r = json.load(open('result.json', encoding='utf-8')); assert not r.get('hata') and r['koltuk'] == 8 and r['bosMetin'] == 0 and r['sarki']['calgi'] == 18 and r['sarki']['konum'] > .5, r"
+      - name: Archive
+        shell: bash
+        run: |
+          cd dist
+          case "$RUNNER_OS" in
+            Windows) 7z a -bso0 ../Pixelharmonia-${{ matrix.name }}.zip Pixelharmonia ;;
+            macOS) ditto -c -k --keepParent Pixelharmonia.app ../Pixelharmonia-${{ matrix.name }}.zip ;;
+            Linux) tar czf ../Pixelharmonia-${{ matrix.name }}.tar.gz Pixelharmonia ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pixelharmonia-${{ matrix.name }}
+          path: Pixelharmonia-*.*

@@ -12,7 +12,10 @@ import signal
 import subprocess
 import tempfile
 import time
+import sys
 import uuid
+
+from ..dil import t
 
 
 WINDOWS = os.name == "nt"
@@ -66,7 +69,7 @@ def _executable(provider: str) -> str:
     }
     command = commands.get(provider)
     if not command:
-        raise RuntimeError(f"Bilinmeyen sağlayıcı: {provider}")
+        raise RuntimeError(f"Unknown provider: {provider}")
     executable = shutil.which(command)
     if not executable and provider in ("antigravity", "claude"):
         executable = shutil.which(str(Path.home() / ".local" / "bin" / command))
@@ -80,7 +83,7 @@ def _executable(provider: str) -> str:
             if executable:
                 break
     if not executable:
-        raise RuntimeError(f"{command} komutu bulunamadı.")
+        raise RuntimeError(t("m.komutYok", komut=command))
     return str(_real_program(Path(executable).absolute()))
 
 
@@ -178,6 +181,17 @@ def resume() -> None:
     _cancelled = False
 
 
+def _clean_environment() -> dict[str, str]:
+    """The packaged app points the loader at its own libraries on Linux. The tools and git need the system's."""
+    values = dict(os.environ)
+    if getattr(sys, "frozen", False) and not WINDOWS:
+        for name in ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH"):
+            values.pop(name, None)
+            if original := values.pop(f"{name}_ORIG", None):
+                values[name] = original
+    return values
+
+
 def _invoke(
     args: list[str],
     *,
@@ -189,14 +203,14 @@ def _invoke(
 ) -> subprocess.CompletedProcess[str]:
     command = Path(args[0]).stem if WINDOWS else Path(args[0]).name
     if WINDOWS and len(subprocess.list2cmdline(args)) > COMMAND_LINE_LIMIT:
-        raise RuntimeError(f"Mesaj {command} için çok uzun (Windows komut satırı sınırı).")
+        raise RuntimeError(t("m.uzun", komut=command))
     stdout = ""
     try:
         with subprocess.Popen(
             args,
             cwd=cwd,
             # Tells the /model hook and `orkestra` that this is not the user's own chat.
-            env={**os.environ, **(env or {}), "ORKESTRA_TASK": "1"},
+            env={**_clean_environment(), **(env or {}), "ORKESTRA_TASK": "1"},
             stdin=subprocess.DEVNULL if prompt is None else subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -207,7 +221,7 @@ def _invoke(
             _running.add(process)
             try:
                 if _cancelled:
-                    raise RuntimeError(f"{command} başlatılmadı, çalışma iptal edildi.")
+                    raise RuntimeError(t("m.iptal", komut=command))
                 stdout, stderr = process.communicate(prompt, timeout=timeout)
             except BaseException:
                 _stop(process)
@@ -221,16 +235,16 @@ def _invoke(
                 if session and key and (found := re.search(rf'"{key}"\s*:\s*"([\w-]+)"', stdout)):
                     session.id = found[1]
     except subprocess.TimeoutExpired as error:
-        raise RuntimeError(f"{command} {timeout} saniye içinde yanıt vermedi.") from error
+        raise RuntimeError(t("m.zaman", komut=command, saniye=timeout)) from error
     except OSError as error:
-        raise RuntimeError(f"{command} başlatılamadı: {error}") from error
+        raise RuntimeError(t("m.baslamadi", komut=command, detay=error)) from error
     return subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
 
 
 def _process_error(result: subprocess.CompletedProcess[str], detail: str = "") -> RuntimeError:
     command = Path(result.args[0]).name
     details = detail or result.stderr.strip() or result.stdout.strip()
-    return RuntimeError(f"{command} çalıştırma hatası ({result.returncode}): {details[-1200:]}")
+    return RuntimeError(t("m.hata", komut=command, kod=result.returncode, detay=details[-1200:]))
 
 
 def _json_events(output: str):
@@ -251,7 +265,7 @@ def _codex_catalog() -> tuple[str, list[dict]]:
 
     models = _visible_codex_models(catalogue)
     if models:
-        return "Codex yerel model kataloğu", models
+        return "Local Codex model catalogue", models
 
     result = _invoke([_executable("codex"), "debug", "models", "--bundled"], timeout=CATALOG_TIMEOUT)
     if result.returncode:
@@ -259,10 +273,10 @@ def _codex_catalog() -> tuple[str, list[dict]]:
     try:
         models = _visible_codex_models(json.loads(result.stdout))
     except ValueError as error:
-        raise RuntimeError("Codex model kataloğu okunamadı.") from error
+        raise RuntimeError(t("m.okunamadi", arac="Codex")) from error
     if not models:
-        raise RuntimeError("Codex model kataloğunda görünür model yok.")
-    return "Codex ile gelen modeller (hesap erişimi doğrulanmadı)", models
+        raise RuntimeError("The Codex catalogue shows no models.")
+    return "Models that come with Codex (access of the account not checked)", models
 
 
 def _visible_codex_models(catalogue: object) -> list[dict]:
@@ -292,7 +306,7 @@ def _antigravity_models(executable: str, directory: Path) -> str:
         raise _process_error(result)
     models = result.stdout.strip()
     if not models:
-        raise RuntimeError("Antigravity model kataloğu boş döndü.")
+        raise RuntimeError(t("m.bos", arac="Antigravity"))
     return models
 
 
@@ -338,13 +352,13 @@ def _resolve_antigravity_model(selector: str, effort: str | None, entries: list[
     if not exact:
         exact = [(model_id, display) for model_id, display in entries if selector == display]
     if len(exact) > 1:
-        raise RuntimeError(f"Antigravity model seçimi belirsiz: {selector}")
+        raise RuntimeError(f"Ambiguous Antigravity model: {selector}")
     if exact:
         model_id, display = exact[0]
         pinned = _antigravity_pinned_effort(display)
         if effort and pinned:
             if effort.casefold() != pinned.casefold():
-                raise RuntimeError(f"Antigravity model seçicisindeki effort ile görev effort değeri çelişiyor: {display}")
+                raise RuntimeError(f"The effort in the Antigravity model name and the effort of the task differ: {display}")
             return model_id, None
         return model_id, effort
 
@@ -364,8 +378,8 @@ def _resolve_antigravity_model(selector: str, effort: str | None, entries: list[
         return model_id, None if absorbed else effort
     if candidates:
         choices = ", ".join(dict.fromkeys(display for _, display, _ in candidates))
-        raise RuntimeError(f"Antigravity model seçimi belirsiz: {selector}. Seçenekler: {choices}")
-    raise RuntimeError(f"Antigravity model kataloğunda bulunamadı: {selector}")
+        raise RuntimeError(f"Ambiguous Antigravity model: {selector}. Options: {choices}")
+    raise RuntimeError(f"Not in the Antigravity catalogue: {selector}")
 
 
 def _opencode_models(executable: str) -> str:
@@ -374,7 +388,7 @@ def _opencode_models(executable: str) -> str:
         raise _process_error(result)
     models = result.stdout.strip()
     if not models:
-        raise RuntimeError("OpenCode model kataloğu boş döndü.")
+        raise RuntimeError(t("m.bos", arac="OpenCode"))
     return models
 
 
@@ -408,9 +422,9 @@ def list_models(provider: str) -> str:
     if provider == "claude":
         _executable(provider)
         efforts = ", ".join(CLAUDE_EFFORTS)
-        return "\n".join(["Claude Code modelleri (her ad en yeni sürümü seçer, claude-... biçiminde tam kimlik de yazılabilir)",
+        return "\n".join(["Claude Code models (each name picks the newest version; full ids like claude-... work too)",
                           *(f"{model} ({efforts})" for model in CLAUDE_MODELS)])
-    raise RuntimeError(f"Bilinmeyen sağlayıcı: {provider}")
+    raise RuntimeError(f"Unknown provider: {provider}")
 
 
 def model_options(provider: str) -> list[dict]:
@@ -428,17 +442,17 @@ def model_options(provider: str) -> list[dict]:
             for model_id, display in _antigravity_model_entries(catalogue)
         ]
         if not models:
-            raise RuntimeError("Antigravity model kataloğunda model kimliği bulunamadı.")
+            raise RuntimeError("The Antigravity catalogue has no model ids.")
         return models
     if provider == "opencode":
         models = [{"model": model_id, "efforts": []} for model_id in _opencode_model_ids(list_models(provider))]
         if not models:
-            raise RuntimeError("OpenCode model kataloğunda model kimliği bulunamadı.")
+            raise RuntimeError("The OpenCode catalogue has no model ids.")
         return models
     if provider == "claude":
         _executable(provider)
         return [{"model": model, "efforts": list(CLAUDE_EFFORTS)} for model in CLAUDE_MODELS]
-    raise RuntimeError(f"Bilinmeyen sağlayıcı: {provider}")
+    raise RuntimeError(f"Unknown provider: {provider}")
 
 
 def run_task(task: dict, workspace: Path, prompt: str, session: Session | None = None) -> str:
@@ -446,7 +460,7 @@ def run_task(task: dict, workspace: Path, prompt: str, session: Session | None =
     runners = {"codex": _run_codex, "antigravity": _run_antigravity, "opencode": _run_opencode,
                "claude": _run_claude}
     if provider not in runners:
-        raise RuntimeError(f"Bilinmeyen sağlayıcı: {provider}")
+        raise RuntimeError(f"Unknown provider: {provider}")
     answer = runners[provider](task, workspace, prompt, session)
     # An answer cut inside an emoji holds half a character, which cannot be written to a file.
     return answer.encode("utf-8", "replace").decode("utf-8")
@@ -517,13 +531,13 @@ def _run_codex(task: dict, workspace: Path, prompt: str, session: Session | None
         try:
             response = final_message.read_text(encoding="utf-8").strip()
         except OSError as error:
-            raise RuntimeError("Codex sonuç dosyası okunamadı.") from error
+            raise RuntimeError(t("m.okunamadi", arac="Codex")) from error
         if not response:
-            raise RuntimeError("Codex boş sonuç döndürdü.")
+            raise RuntimeError(t("m.bos", arac="Codex"))
         if computer_use:
             status, _, observation = response.partition("\n")
             if not _used_ui(result.stdout) or status.strip() != "UI_OK" or not observation.strip():
-                raise RuntimeError("Computer Use için başarılı cua_repl çağrısı ve doğrulama gerekli. " + response[:500])
+                raise RuntimeError("Computer use needs a successful cua_repl call and a check. " + response[:500])
             return observation.strip()
         return response
 
@@ -542,7 +556,7 @@ def _copy_selected_files(files: list[str], workspace: Path, directory: Path) -> 
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, destination)
         except (OSError, ValueError, RuntimeError) as error:
-            raise RuntimeError(f"Antigravity için dosya kopyalanamadı: {filename}") from error
+            raise RuntimeError(f"The file could not be copied for Antigravity: {filename}") from error
 
 
 def _staging_root() -> str | None:
@@ -564,14 +578,14 @@ def _project_files(workspace: Path) -> str:
                 folders[:] = sorted(name for name in folders if not name.startswith("."))
                 yield from (os.path.relpath(os.path.join(folder, name), workspace) for name in sorted(files))
         names = list(islice(visible(), LISTED_FILES + 1))
-    more = ["… (liste kısaltıldı)"] if len(names) > LISTED_FILES else []
+    more = ["… (list shortened)"] if len(names) > LISTED_FILES else []
     return "\n".join([*names[:LISTED_FILES], *more])
 
 
 def _run_antigravity(task: dict, workspace: Path, prompt: str, session: Session | None = None) -> str:
     write = task.get("write", False)
     if write and task.get("files"):
-        raise RuntimeError("Antigravity yazma görevlerinde files kullanılamaz; görev çalışma alanında çalışır.")
+        raise RuntimeError("Antigravity tasks that write cannot use files; they run in the workspace.")
     with _scratch(prefix="orchestra-agy-", dir=_staging_root()) as temporary:
         # The staged copies are gone after one run, so a session works in the project itself.
         directory = workspace if write or session else Path(temporary)
@@ -606,8 +620,8 @@ def _run_antigravity(task: dict, workspace: Path, prompt: str, session: Session 
                 settings = {"permissions": {"deny": ["command(*)", "write_file(*)"]},
                             "allowNonWorkspaceAccess": False, "agentMode": ""}
                 if not session.id:
-                    prompt += ("\n\nBu modda komut çalıştıramaz, klasör listeleyemez ve proje klasörünün dışını "
-                               "okuyamazsın. Dosyaları yoluyla aç. Proje dosyaları:\n" + _project_files(workspace))
+                    prompt += ("\n\nIn this mode you cannot run commands, list folders or read outside the project folder. "
+                               "Open files by their path. Files of the project:\n" + _project_files(workspace))
             args.extend(["--settings", json.dumps(settings)])
 
         def ask(message: str) -> dict:
@@ -623,18 +637,15 @@ def _run_antigravity(task: dict, workspace: Path, prompt: str, session: Session 
         if session and not payload["response"]:
             # A tool that needs permission has ended the turn, but the conversation can go on without it.
             refused = ", ".join(sorted({str(action.get("action")) for action in payload.get("denied_actions") or []}))
-            payload = ask(f"Yanıtın boş geldi. Bu modda izin verilmeyen bir araç çağırdın{refused and f' ({refused})'}. "
-                          "Onu yeniden deneme. Proje klasörünün içinde kalarak işi bitir ve yanıtını yaz.")
+            payload = ask(f"Your answer came back empty. You called a tool that is not allowed in this mode{refused and f' ({refused})'}. "
+                          "Do not try it again. Stay inside the project folder, finish the work and write your answer.")
         response = payload["response"]
         if not response:
-            raise RuntimeError(
-                "Antigravity boş sonuç döndürdü. Model büyük olasılıkla izin isteyen bir araç çağırdı; "
-                "bu modda izin sorulamaz."
-            )
+            raise RuntimeError(t("m.bosIzin"))
         if task.get("role") == "computer_use" and not session:
             status, _, observation = response.partition("\n")
             if status.strip() != "UI_OK" or not observation.strip():
-                raise RuntimeError("Computer Use için arayüz doğrulaması gerekli. " + response[:500])
+                raise RuntimeError("Computer use needs a check of the interface. " + response[:500])
             return observation.strip()
         return response
 
@@ -646,11 +657,11 @@ def _antigravity_payload(result: subprocess.CompletedProcess[str], stream: bool)
     except ValueError as error:
         if result.returncode:
             raise _process_error(result) from error
-        raise RuntimeError("Antigravity çıktısı JSON olarak okunamadı.") from error
+        raise RuntimeError(t("m.okunamadi", arac="Antigravity")) from error
     if stream and isinstance(payload, dict):
         payload = payload.get("result")
     if not isinstance(payload, dict):
-        raise RuntimeError("Antigravity JSON çıktısı beklenen yapıda değil.")
+        raise RuntimeError(t("m.okunamadi", arac="Antigravity"))
     status = payload.get("status")
     if result.returncode or status != "SUCCESS":
         detail = payload.get("error") or (status if status != "SUCCESS" else "")
@@ -679,9 +690,9 @@ def _opencode_write_config() -> dict:
         config = json.loads(os.environ.get("OPENCODE_CONFIG_CONTENT") or "{}")
         own = config.get("permissions", [])
         if not isinstance(own, list):
-            raise ValueError("permissions bir liste olmalı")
+            raise ValueError("permissions must be a list")
     except (ValueError, AttributeError) as error:
-        raise RuntimeError(f"OPENCODE_CONFIG_CONTENT okunamadı: {error}") from error
+        raise RuntimeError(f"OPENCODE_CONFIG_CONTENT could not be read: {error}") from error
     rules = [{"action": "shell", "resource": f"*git {options}{command}*", "effect": "deny"}
              for command in _LOSING_WORK for options in ("", "-* ")]
     return {**config, "permissions": [*own, *rules]}
@@ -689,7 +700,7 @@ def _opencode_write_config() -> dict:
 
 def _run_opencode(task: dict, workspace: Path, prompt: str, session: Session | None = None) -> str:
     if task.get("effort"):
-        raise RuntimeError("OpenCode görevleri effort parametresini desteklemez.")
+        raise RuntimeError("OpenCode tasks do not support effort.")
     # The shared background server ignores the settings of a single run and outlives a timeout.
     args = [
         _executable("opencode"),
@@ -742,12 +753,12 @@ def _run_opencode(task: dict, workspace: Path, prompt: str, session: Session | N
     if result.returncode:
         raise _process_error(result, error_detail)
     if error_detail:
-        raise RuntimeError(f"opencode çalıştırma hatası: {error_detail}")
+        raise RuntimeError(f"opencode: {error_detail}")
     response = "".join(parts).strip()
     if not response:
         if not saw_json and result.stdout.strip():
-            raise RuntimeError("OpenCode çıktısı JSON olarak okunamadı.")
-        raise RuntimeError("OpenCode boş sonuç döndürdü.")
+            raise RuntimeError(t("m.okunamadi", arac="OpenCode"))
+        raise RuntimeError(t("m.bos", arac="OpenCode"))
     return response
 
 
@@ -765,15 +776,7 @@ def _run_claude(task: dict, workspace: Path, prompt: str, session: Session | Non
     settings = {}
     if task.get("write", False):
         tools += ["Edit", "Write", "NotebookEdit"]
-    if task.get("write", False) and not WINDOWS:
-        tools.append("Bash")  # Claude Code has no command sandbox on Windows, so there no command may run.
-        # Commands may write to the project only and reach no network. Without the sandbox none may run, so it is
-        # the limit and every command may start in it. By itself it would still ask about one with `$?`.
-        allowed.append("Bash")
-        settings["sandbox"] = {
-            "enabled": True, "failIfUnavailable": True, "autoAllowBashIfSandboxed": True, "allowUnsandboxedCommands": False,
-            "filesystem": {"denyWrite": [*_git_folders(workspace), f"{workspace}/**/.git"]},
-        }
+    # No shell tool on any system: a command runs only after the user has approved it in Pixelharmonia.
     args = [
         # Only the listed tools, only inside the project, and none of the user's hooks, plugins and servers.
         _executable("claude"), "-p", "--restricted", "--strict-mcp-config",
@@ -789,7 +792,7 @@ def _run_claude(task: dict, workspace: Path, prompt: str, session: Session | Non
         # The restricted mode does not load the project's instructions by itself.
         guides = [name for name in ("CLAUDE.md", "AGENTS.md") if (workspace / name).is_file()]
         if guides:
-            prompt += f"\n\nİşe başlamadan önce projenin talimatlarını oku: {', '.join(guides)}"
+            prompt += f"\n\nBefore you start, read the instructions of the project: {', '.join(guides)}"
     if not session:
         args.append("--no-session-persistence")
     # A command that goes on in the background would outlive the answer.
@@ -806,7 +809,7 @@ def _run_claude(task: dict, workspace: Path, prompt: str, session: Session | Non
         errors = outcome.get("errors")
         raise _process_error(result, answer or ("; ".join(map(str, errors)) if isinstance(errors, list) else ""))
     if not outcome:
-        raise RuntimeError("Claude çıktısı JSON olarak okunamadı.")
+        raise RuntimeError(t("m.okunamadi", arac="Claude"))
     if not answer:
-        raise RuntimeError("Claude boş sonuç döndürdü.")
+        raise RuntimeError(t("m.bos", arac="Claude"))
     return answer

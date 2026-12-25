@@ -9,25 +9,17 @@ import queue
 import secrets
 import socket
 import subprocess
-import sys
+
+from .dil import t
+from .ortam import klasor_sor
 
 WEB = Path(__file__).resolve().parents[1] / "web" / "dist"
 TURLER = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-          ".json": "application/json", ".woff2": "font/woff2", ".svg": "image/svg+xml"}
-CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; "
-       "connect-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+          ".json": "application/json", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".mp3": "audio/mpeg"}
+CSP = ("default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; "
+       "connect-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 PORT = 47613  # Sabit: tarayıcı şarkıları ve ayarları adrese göre saklar.
 EN_COK_BAYT = 1_000_000
-KLASOR_PENCERESI = ("import tkinter as t;from tkinter import filedialog as f;r=t.Tk();r.withdraw();r.attributes('-topmost',1);"
-                    "import sys;sys.stdout.reconfigure(encoding='utf-8');print(f.askdirectory(title='Pixelharmonia: proje klasörü'))")
-
-
-def klasor_sor():
-    sonuc = subprocess.run([sys.executable, "-I", "-c", KLASOR_PENCERESI], capture_output=True, encoding="utf-8", timeout=600,
-                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    if sonuc.returncode:
-        raise ValueError("Klasör penceresi açılamadı. Klasörün yolunu elle yaz.")
-    return sonuc.stdout.strip()
 
 
 class _Sunucu(ThreadingHTTPServer):
@@ -83,18 +75,18 @@ def sunucu_kur(konser, port=0, anahtar=None, klasor_sor=klasor_sor):
             with suppress(OSError, ValueError):
                 self.connection.settimeout(2)
                 self.rfile.read(max(0, min(int(self.headers.get("Content-Length") or 0), EN_COK_BAYT)))
-            self._json({"hata": "İzin yok. Pixelharmonia'yı yeniden aç."}, 403)
+            self._json({"hata": t("s.izinYok")}, 403)
             return False
 
         def do_GET(self):
             yol = self.path.partition("?")[0]
             if yol.startswith("/api/"):
                 if self._izinli():
-                    self._olaylar() if yol == "/api/olay" else self._json({"hata": "Yok"}, 404)
+                    self._olaylar() if yol == "/api/olay" else self._json({"hata": t("s.bulunamadi")}, 404)
                 return
             dosya = (WEB / (yol.lstrip("/") or "index.html")).resolve()
             if not self._yerel() or not dosya.is_relative_to(WEB) or not dosya.is_file() or dosya.suffix not in TURLER:
-                return self._json({"hata": "Yok"}, 404)
+                return self._json({"hata": t("s.bulunamadi")}, 404)
             govde = dosya.read_bytes()
             self._basla(200, TURLER[dosya.suffix], len(govde))
             self.wfile.write(govde)
@@ -122,7 +114,7 @@ def sunucu_kur(konser, port=0, anahtar=None, klasor_sor=klasor_sor):
             try:
                 uzunluk = int(self.headers.get("Content-Length") or 0)
                 if not 0 <= uzunluk <= EN_COK_BAYT:
-                    raise ValueError("İstek çok büyük.")
+                    raise ValueError(t("s.buyukIstek"))
                 veri = json.loads(self.rfile.read(uzunluk) or b"{}")
                 if not isinstance(veri, dict):
                     raise ValueError("İstek bir JSON nesnesi olmalı.")
@@ -141,9 +133,11 @@ def sunucu_kur(konser, port=0, anahtar=None, klasor_sor=klasor_sor):
                     ek["not"] = konser.koro(veri.get("is"), veri.get("ad", ""))
                 elif yol == "/api/ayar":
                     konser.ayarla(veri.get("yazma"), veri.get("sef_doldur"))
+                elif yol == "/api/dil":
+                    konser.dil_sec(str(veri.get("dil")), veri.get("otomatik") is True)
                 elif yol == "/api/degisiklik":
                     if veri.get("is") not in ("fark", "uygula", "vazgec", "geri-al"):
-                        raise ValueError("Bilinmeyen istek.")
+                        raise ValueError(t("s.bilinmeyen"))
                     ek["fark"] = konser.degisiklik(veri["is"], veri.get("yol"), None if veri.get("yollar") is None else [str(y) for y in veri["yollar"]])
                 elif yol == "/api/onay":
                     konser.onayla(veri.get("id"), veri.get("karar"))
@@ -156,7 +150,7 @@ def sunucu_kur(konser, port=0, anahtar=None, klasor_sor=klasor_sor):
                         konser.proje_sec(secilen)
                     ek["secildi"] = bool(secilen)
                 else:
-                    return self._json({"hata": "Yok"}, 404)
+                    return self._json({"hata": t("s.bulunamadi")}, 404)
                 self._json({"tamam": True, **ek})
             except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as hata:
                 self._json({"hata": str(hata)}, 400)

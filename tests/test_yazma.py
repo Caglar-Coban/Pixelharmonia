@@ -46,7 +46,7 @@ class Yazma(Temel):
         (kl / "sil.txt").unlink()
         (kl / "b.bin").write_bytes(b"\0\1")
         k._olc()
-        self.assertEqual([(d["yol"], d["tur"]) for d in k.degisen], [("b.bin", "yeni"), ("sil.txt", "silindi"), ("src/a.py", "değişti")])
+        self.assertEqual([(d["yol"], d["tur"]) for d in k.degisen], [("b.bin", "new"), ("sil.txt", "deleted"), ("src/a.py", "changed")])
         self.assertEqual((self.proje / "src" / "a.py").read_bytes(), b"x = 1\r\ny = 2\r\n")
         self.assertIn("-x = 1", k.degisiklik("fark", "src/a.py"))
         k.degisiklik("uygula")
@@ -110,6 +110,18 @@ class Yazma(Temel):
             with self.assertRaisesRegex(ValueError, "Uygulanmamış"):
                 hareket()
 
+    @unittest.skipIf(os.name == "nt", "Linux ve macOS")
+    def test_dosya_izinleri_korunur(self):
+        k = self.yazan()
+        kl = k.kopya.klasor
+        kopya.bloklari_yaz('<file path="duz.txt">\nx\n</file>', kl)
+        (kl / "betik.sh").write_text("#!/bin/sh\n")
+        (kl / "betik.sh").chmod(0o755)
+        k._olc()
+        k.degisiklik("uygula")
+        self.assertEqual((self.proje / "duz.txt").stat().st_mode & 0o777, kopya.YENI_KIP)
+        self.assertEqual((self.proje / "betik.sh").stat().st_mode & 0o777, 0o755)
+
     def test_yollar(self):
         for yol in ("../x", "a/../../x", "/x", "C:/x", "C:x", ".git/config", "a/.GIT/x", "git~1/config", ".git./config", "a:b", "", "..\\x", "a /b"):
             with self.assertRaises(ValueError, msg=yol):
@@ -131,8 +143,8 @@ class Yazma(Temel):
         beyin.mkdir()
         (beyin / "elma.png").write_bytes(b"p")
         (self.yol / "ozel.png").write_bytes(b"p")
-        metin = f"[e](file:///{(beyin / 'elma.png').as_posix()}) ve `{self.yol / 'ozel.png'}`"
-        self.assertEqual(kopya.gorselleri_al(metin, self.proje, beyin), ["gorseller/elma.png"])
+        metin = f"[e]({(beyin / 'elma.png').as_uri()}) ve `{self.yol / 'ozel.png'}`"
+        self.assertEqual(kopya.gorselleri_al(metin, self.proje, beyin), ["images/elma.png"])
 
     def test_yazan_is_olculur_ve_sefe_doner(self):
         def calistir(gorev, klasor, metin, oturum):
@@ -145,7 +157,7 @@ class Yazma(Temel):
         k = self.yazan("execution", calistir=calistir)
         k.mesaj("x")
         self.bekle(k)
-        self.assertIn("src/a.py (değişti", self.gelen[-1][1])
+        self.assertIn("src/a.py (changed", self.gelen[-1][1])
         self.assertTrue(self.gelen[1][0]["write"])
         self.assertEqual((self.proje / "src" / "a.py").read_bytes(), b"x = 1\r\ny = 2\r\n")
 
@@ -154,7 +166,7 @@ class Yazma(Temel):
         self.yanitlar = {"chief": ['<delegate role="execution" write="true">\ny\n</delegate>\n<run>echo x</run>', "peki"]}
         k.mesaj("x")
         self.bekle(k)
-        self.assertEqual(self.gelen[-1][1].count("Yazma izni kapalı"), 2)
+        self.assertEqual(self.gelen[-1][1].lower().count("write access is off"), 2)
         self.assertEqual([g["role"] for g, _ in self.gelen], ["chief", "chief"])
 
     def onay_bekle(self, k):
@@ -179,9 +191,9 @@ class Yazma(Temel):
             time.sleep(.02)
         k.onayla(k.onay["id"], "red")
         self.bekle(k, 10)
-        self.assertIn("Çıkış kodu 0\n42", self.gelen[1][1])
-        self.assertIn("Çıkış kodu 0\n42", self.gelen[2][1], "hep izin verilen aynı komut yeniden sorulmaz")
-        self.assertIn("izin vermedi", self.gelen[3][1])
+        self.assertIn("Exit code 0\n42", self.gelen[1][1])
+        self.assertIn("Exit code 0\n42", self.gelen[2][1], "hep izin verilen aynı komut yeniden sorulmaz")
+        self.assertIn("did not allow", self.gelen[3][1])
         self.assertFalse((k.kopya.klasor / "r.txt").exists())
 
     def test_onay_beklerken_durdurulur(self):
@@ -220,7 +232,7 @@ class Korolar(Temel):
         k.mesaj("x")
         self.bekle(k)
         self.assertNotIn("testing", k.roller)
-        self.assertIn("izin vermedi", self.gelen[-1][1])
+        self.assertIn("has not allowed", self.gelen[-1][1])
         self.assertNotIn("<invite", self.gelen[0][1])
 
     def test_yeni_sef_konusmayi_ogrenir(self):
@@ -231,8 +243,8 @@ class Korolar(Temel):
         k.rol_ver("chief", "claude", "opus", "high")
         k.mesaj("devam")
         self.bekle(k)
-        self.assertIn("Kullanıcı: ilk soru", self.gelen[-1][1])
-        self.assertIn("Şef: ilk yanıt", self.gelen[-1][1])
+        self.assertIn("User: ilk soru", self.gelen[-1][1])
+        self.assertIn("Chief: ilk yanıt", self.gelen[-1][1])
 
 
 class Kullanim(Temel):

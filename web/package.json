@@ -3,12 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/app.js src/app.css --bundle --minify --target=chrome120,firefox128,safari17.4 --loader:.woff2=file --loader:.woff=empty --loader:.svg=file --asset-names=[name] --outdir=dist && node -e \"for (const [a, b] of [['index.html', 'index.html'], ['ses/ornekler.json', 'ornekler.json']]) fs.copyFileSync(a, 'dist/' + b)\""
+    "build": "esbuild src/app.js src/app.css --bundle --minify --target=chrome120,firefox128,safari17.4 --loader:.woff2=file --loader:.woff=empty --loader:.svg=file --asset-names=[name] --outdir=dist && node -e \"for (const [a, b] of [['index.html', 'index.html'], ['ses/ornekler.json', 'ornekler.json'], ['ses/orchestra.mp3', 'orchestra.mp3']]) fs.copyFileSync(a, 'dist/' + b)\""
   },
   "devDependencies": {
     "@fontsource/pixelify-sans": "^5.3.1",
     "dompurify": "^3.2.0",
     "esbuild": "^0.28.2",
-    "marked": "^16.0.0"
+    "marked": "^16.0.0",
+    "mpg123-decoder": "^1.0.3"
   }
 }

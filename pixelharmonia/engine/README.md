@@ -10,5 +10,7 @@ Changes made for Pixelharmonia:
 - Stopping an agent closes its whole process tree on Windows, and work can start again afterwards.
 - `.cmd` wrappers are replaced by the real program, and session ids work for command names with an extension.
 - Runs without `/tmp`, and checks the command line length before starting.
-- On Windows, Claude gets no shell tool. Antigravity gets no write or command tools; Pixelharmonia writes its edits instead.
+- Claude gets no shell tool. The other tools get no write access; Pixelharmonia writes their edits instead.
+- The packaged app does not pass its own library path on to the tools (Linux).
+- Instructions for the models are in English, and messages for the user come from the language files.
 - The image role runs outside plan mode so it can call the image tool.

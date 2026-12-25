@@ -15,7 +15,7 @@
 
 Pixelharmonia is a desktop app for running a team of AI coding agents. Drag a model onto the podium and it becomes the **Chief**. You chat with the Chief, and it hands the work to instrument sections. Each section is an agent running through your own **Claude Code** or **Antigravity** login. **Codex** and **OpenCode** are wired in too, but not tested yet.
 
-**Status:** early version, interface in **Turkish**, tested on **Windows 11** only.
+**Status:** early version. **Windows, macOS and Linux.** The interface speaks **10 languages**: English, Türkçe, Deutsch, Español, Français, Português, Русский, 日本語, 한국어 and 简体中文. It starts in the language of your computer, and you can switch in the top bar.
 
 > **Built on [Orchestra](https://github.com/poyrazpala/orchestra) by [Poyraz Pala](https://github.com/poyrazpala).** The provider engine, the Chief loop and the quota readers come from that project (MIT). Pixelharmonia adds the stage, the music, the review flow and the desktop app. [What was taken and what changed](pixelharmonia/engine/README.md)
 
@@ -30,20 +30,21 @@ Pixelharmonia is a desktop app for running a team of AI coding agents. Drag a mo
 - **Drag and drop casting.** You choose who sits where, or let the Chief fill the empty seats.
 - **Saved choirs.** Keep a lineup by name and bring it back with one click.
 - **Usage screen.** Remaining quota, plus messages, tokens and time for each section.
-- **Live score.** An original piece gains a layer for every section that is working. You can play your own audio files instead.
+- **Live score.** Every section has its own loop that stands on its own and locks into one song with the others. A section plays while its agent works. Or play the *Orchestra* song and your own audio files; the conductor follows the tempo of the song.
+- **Rehearsal.** Switch sections on and off by hand to hear them alone or together. No agent runs, no quota is used.
 
 ## The orchestra
 
-| Section | Role | On screen (Turkish) | Who can play |
-|---|---|---|---|
-| Conductor | Chief | Şef | Any model except OpenCode |
-| Strings | Code | Kod | Any model (OpenCode untested) |
-| Woodwinds | Reasoning | Akıl yürütme | Any model except OpenCode |
-| Brass | Research | Araştırma | Any model except OpenCode |
-| Pianos | Debugging | Hata ayıklama | Any model except OpenCode |
-| Percussion | Testing | Test | Any model except OpenCode |
-| Harps | Images | Görsel | Antigravity (unverified), Codex (untested) |
-| Xylophones | Computer use | Bilgisayar | Codex (untested) |
+| Section | Role | Who can play |
+|---|---|---|
+| Conductor | Chief | Any model except OpenCode |
+| Strings | Code | Any model (OpenCode untested) |
+| Woodwinds | Reasoning | Any model except OpenCode |
+| Brass | Research | Any model except OpenCode |
+| Pianos | Debugging | Any model except OpenCode |
+| Percussion | Testing | Any model except OpenCode |
+| Harps | Images | Antigravity (unverified), Codex (untested) |
+| Xylophones | Computer use | Codex (untested) |
 
 Up to three sections read at the same time. A section that writes plays alone.
 
@@ -63,8 +64,8 @@ Up to three sections read at the same time. A section that writes plays alone.
 <summary><b>Backstage: how it stays in bounds</b></summary>
 
 - The server listens only on `127.0.0.1` and creates a new key every time it starts.
-- In our test on 25 December 2026, `agy --sandbox` could still write outside its folder on Windows. So on Windows only Claude edits files directly. The other models return their edits as text, and Pixelharmonia checks the path and writes them.
-- On Windows, Claude gets no shell tool.
+- In our test on 25 December 2026, `agy --sandbox` could still write outside its folder on Windows. So only Claude edits files directly, on every system. The other models return their edits as text, and Pixelharmonia checks the path and writes them.
+- Claude gets no shell tool. A command runs only after you approve it.
 - The usage log stores counts, not messages.
 - The engine and server use only the Python standard library. The stage is plain JavaScript on a canvas.
 
@@ -85,20 +86,31 @@ python -m pixelharmonia
 
 This opens the app in your browser.
 
-**Windows desktop app:** run `paket\derle.cmd`. It creates `dist\Pixelharmonia\Pixelharmonia.exe`. Keep that folder together when you move it.
+**Desktop app**
+
+| System | Build with | Result |
+|---|---|---|
+| Windows | `paket\derle.cmd` | `dist\Pixelharmonia\Pixelharmonia.exe` |
+| macOS | `sh paket/derle.sh` | `dist/Pixelharmonia.app` |
+| Linux | `sh paket/derle.sh` | `dist/Pixelharmonia/Pixelharmonia` |
+
+On Windows and Linux, keep the folder together when you move it. The macOS app is not signed, so the first time you may have to allow it under System Settings, Privacy & Security.
+
+**Translations** live in `pixelharmonia/diller/`, one JSON file per language. Corrections by native speakers are welcome.
 
 **Tests:** `python -m unittest tests.test_konser tests.test_yazma`
 
 ### Limitations
 
-- The interface is in **Turkish** for now.
-- Tested on Windows 11 with Claude Code and Antigravity. Codex, OpenCode, macOS and Linux are **not tested yet**.
+- Real concerts were run on Windows 11 with Claude Code and Antigravity. On macOS and Linux no concert with real agents has been run yet. Codex and OpenCode are **not tested yet**.
+- The translations other than English and Turkish were made with Gemini and have not been checked by native speakers.
 - Image generation has not been verified end to end. The service was out of capacity when we tried.
 
 ## Credits
 
 - **[Orchestra](https://github.com/poyrazpala/orchestra)** by **Poyraz Pala**, MIT: provider engine, Chief loop and quota readers. [Details](pixelharmonia/engine/README.md) · [License](pixelharmonia/engine/LICENSE)
-- Instrument recordings: FluidR3 GM, CC BY 3.0. [Details](web/ses/KAYNAK.md)
+- Instrument recordings: FluidR3 GM, CC BY 3.0. The song *Orchestra* was made for this project by a friend and is not under the MIT License. [Details](web/ses/KAYNAK.md)
+- MP3 decoding on Linux: [mpg123-decoder](https://github.com/eshaz/wasm-audio-decoders), MIT, with mpg123, LGPL 2.1
 - Typeface: [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), OFL 1.1
 - Model logos: [LobeHub Icons](https://github.com/lobehub/lobe-icons), MIT. Names and logos belong to their owners, and this project is not affiliated with them. [Details](web/logo/KAYNAK.md)
 

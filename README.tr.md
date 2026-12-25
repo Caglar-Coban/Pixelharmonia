@@ -8,7 +8,7 @@
 
 Pixelharmonia, yapay zekâ ajanlarından bir ekip yönettiğin masaüstü uygulamasıdır. Bir modeli kürsüye sürüklersin, **şefin** olur. Şefle konuşursun, o da işi çalgı gruplarına dağıtır. Her grup, senin **Claude Code** ya da **Antigravity** girişinle çalışan bir ajandır. **Codex** ve **OpenCode** da bağlı ama henüz denenmedi.
 
-**Durum:** ilk sürüm, arayüz Türkçe, yalnız **Windows 11**'de denendi.
+**Durum:** ilk sürüm. **Windows, macOS ve Linux** için. Arayüz **10 dilde**; bilgisayarının diliyle açılır, üst çubuktan değiştirebilirsin.
 
 > **[Poyraz Pala](https://github.com/poyrazpala)'nın [Orchestra](https://github.com/poyrazpala/orchestra) projesi üzerine kuruldu.** Sağlayıcı motoru, şef döngüsü ve kota okuma oradan geliyor (MIT). Pixelharmonia sahneyi, müziği, inceleme akışını ve masaüstü uygulamasını ekliyor. [Ne alındı, ne değişti](pixelharmonia/engine/README.md)
 
@@ -22,7 +22,8 @@ Pixelharmonia, yapay zekâ ajanlarından bir ekip yönettiğin masaüstü uygula
 - **Sürükle bırak:** Kimin nerede oturacağını sen seçersin ya da boş koltukları şef doldurur.
 - **Korolarım:** Düzeni adıyla kaydeder, tek tıkla geri çağırırsın.
 - **Kullanım:** Kalan kota; her grubun mesajı, token'ı ve süresi.
-- **Müzik:** Çalışan her grup özgün parçaya bir katman ekler. İstersen kendi ses dosyalarını çalarsın.
+- **Müzik:** Her grubun tek başına da dinlenen kendi döngüsü var, birleşince şarkı olurlar. Grup, ajanı çalışırken çalar. İstersen *Orchestra* şarkısını ya da kendi ses dosyalarını çalarsın; şef şarkının temposuna uyar.
+- **Prova:** Grupları elle açıp kapatır, tek tek ya da birlikte dinlersin. Ajan çalışmaz, kota harcanmaz.
 - **Yedi grup:** Kod, Akıl yürütme, Araştırma, Hata ayıklama, Test, Görsel (Antigravity ya da Codex), Bilgisayar (yalnız Codex). Aynı anda en çok üç grup okur, yazan grup tek başına çalışır.
 
 ## Önce prova, sonra uygula
@@ -37,7 +38,7 @@ Pixelharmonia, yapay zekâ ajanlarından bir ekip yönettiğin masaüstü uygula
 > [!WARNING]
 > Kopya bir sandbox değildir. İzin verdiğin komut senin kullanıcı hesabınla çalışır ve kopyanın dışına erişebilir. Yazdıkların ve ajanların okuduğu dosyalar, seçtiğin modelin sağlayıcısına gider.
 
-25 Aralık 2026 denememizde `agy --sandbox` Windows'ta klasörün dışına yazabildi. Bu yüzden Windows'ta dosyaları doğrudan yalnız Claude düzenler; diğer modellerin değişikliğini, yolu denetleyip Pixelharmonia yazar.
+25 Aralık 2026 denememizde `agy --sandbox` Windows'ta klasörün dışına yazabildi. Bu yüzden her sistemde dosyaları doğrudan yalnız Claude düzenler; diğer modellerin değişikliğini, yolu denetleyip Pixelharmonia yazar.
 
 ## Kurulum
 
@@ -52,9 +53,9 @@ cd ..
 python -m pixelharmonia
 ```
 
-Uygulama tarayıcıda açılır. **Windows masaüstü uygulaması** için `paket\derle.cmd` dosyasını çalıştır; `dist\Pixelharmonia\Pixelharmonia.exe` oluşur, klasörü bütün olarak taşı.
+Uygulama tarayıcıda açılır. **Masaüstü uygulaması** için Windows'ta `paket\derle.cmd`, macOS ve Linux'ta `sh paket/derle.sh` çalıştır. Sonuç `dist` klasöründe oluşur; Windows ve Linux'ta klasörü bütün olarak taşı. macOS uygulaması imzalı değildir, ilk açılışta Gizlilik ve Güvenlik ayarından izin vermen gerekebilir.
 
-Windows 11'de Claude Code ve Antigravity ile denendi. Codex, OpenCode, macOS ve Linux **denenmedi**. Görsel üretimi, servis dolu olduğu için baştan sona doğrulanamadı.
+Gerçek konserler Windows 11'de Claude Code ve Antigravity ile yapıldı. macOS ve Linux'ta gerçek ajanlarla konser henüz yapılmadı. Codex ve OpenCode **denenmedi**. Türkçe ve İngilizce dışındaki çevirileri Gemini yaptı, ana dili o olan biri okumadı. Görsel üretimi, servis dolu olduğu için baştan sona doğrulanamadı.
 
 ## Teşekkür ve lisans
 

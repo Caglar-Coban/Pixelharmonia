@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>Pixelharmonia</title>
@@ -8,85 +8,87 @@
 <body>
 <header>
   <h1>Pixelharmonia</h1>
-  <button id="proje" class="duz" popovertarget="proje-kutu"><i>Proje</i><b>Klasör seç</b></button>
-  <button id="izin" class="duz" popovertarget="izin-kutu"><i>Yazma izni</i><b>Kapalı</b></button>
+  <button id="proje" class="duz" popovertarget="proje-kutu"><i data-t="ust.proje"></i><b></b></button>
+  <button id="izin" class="duz" popovertarget="izin-kutu"><i data-t="ust.izin"></i><b></b></button>
   <span class="bos"></span>
-  <button id="genis" class="duz" aria-pressed="false" title="Yan panelleri gizle (F)">Sahneyi büyüt</button>
-  <button id="kota" class="duz" popovertarget="kota-kutu">Kullanım</button>
-  <button id="muzik" class="duz" popovertarget="muzik-kutu"><i>Müzik</i><b></b></button>
+  <button id="genis" class="duz" aria-pressed="false" data-t="ust.buyut" data-ti="ust.buyutIpucu"></button>
+  <button id="kota" class="duz" popovertarget="kota-kutu" data-t="ust.kullanim"></button>
+  <button id="muzik" class="duz" popovertarget="muzik-kutu"><i data-t="ust.muzik"></i><b></b></button>
   <button id="sessiz" class="duz kare" aria-pressed="false"></button>
+  <select id="dil" class="duz" data-ti="ust.dil" data-ta="ust.dil"></select>
 </header>
 
-<aside id="kulis" aria-label="Kulis">
-  <div class="baslik"><h2>Kulis</h2><button id="yenile" class="ince" title="Kurulu modelleri yeniden ara">Yenile</button></div>
-  <div class="sekme" role="tablist"><button role="tab" id="s-modeller" aria-controls="modeller-alani" aria-selected="true">Modeller</button><button role="tab" id="s-korolar" aria-controls="korolar-alani" aria-selected="false">Korolarım</button></div>
+<aside id="kulis" data-ta="kulis.baslik">
+  <div class="baslik"><h2 data-t="kulis.baslik"></h2><button id="yenile" class="ince" data-t="genel.yenile" data-ti="kulis.yenileIpucu"></button></div>
+  <div class="sekme" role="tablist"><button role="tab" id="s-modeller" aria-controls="modeller-alani" aria-selected="true" data-t="kulis.modeller"></button><button role="tab" id="s-korolar" aria-controls="korolar-alani" aria-selected="false" data-t="kulis.korolarim"></button></div>
   <div id="modeller-alani" role="tabpanel" aria-labelledby="s-modeller"><p id="kulis-ipucu"></p><div id="modeller"></div></div>
   <div id="korolar-alani" role="tabpanel" aria-labelledby="s-korolar" hidden><div id="korolar"></div>
-    <form id="koro-form"><label for="koro-ad">Sahnedeki düzeni kaydet</label><div class="sira"><input id="koro-ad" maxlength="60" placeholder="Koronun adı"><button>Kaydet</button></div></form></div>
-  <label class="anahtar"><input id="doldur" type="checkbox"><span>Boş koltukları şef doldurabilsin</span></label>
+    <form id="koro-form"><label for="koro-ad" data-t="koro.kaydetEtiket"></label><div class="sira"><input id="koro-ad" maxlength="60" data-tp="koro.ad"><button data-t="genel.kaydet"></button></div></form></div>
+  <label class="anahtar"><input id="doldur" type="checkbox"><span data-t="kulis.doldur"></span></label>
 </aside>
 
 <main>
   <div id="cerceve">
-    <canvas id="sahne" role="img" aria-label="Konser sahnesi"></canvas>
+    <canvas id="sahne" role="img" data-ta="sahne.ad"></canvas>
     <div id="etiketler" aria-hidden="true"></div>
     <div id="rozetler"></div>
     <p id="altyazi" aria-live="polite"></p>
   </div>
-  <div id="koltuklar" role="group" aria-label="Orkestra koltukları"></div>
+  <div id="koltuklar" role="group" data-ta="sahne.koltuklar"></div>
 </main>
 
-<section id="sohbet" aria-label="Şefle sohbet">
-  <div class="baslik"><h2>Şefle sohbet</h2><button id="yeni" class="ince">Yeni konser</button></div>
-  <div id="akis" tabindex="0" aria-label="Mesajlar"></div>
-  <button id="asagi" hidden>Yeni mesaj var</button>
-  <div id="onay" role="alertdialog" aria-label="Komut izni" hidden></div>
+<section id="sohbet" data-ta="sohbet.baslik">
+  <div class="baslik"><h2 data-t="sohbet.baslik"></h2><button id="yeni" class="ince" data-t="sohbet.yeni"></button></div>
+  <div id="akis" tabindex="0" data-ta="sohbet.mesajlar"></div>
+  <button id="asagi" data-t="sohbet.yeniMesaj" hidden></button>
+  <div id="onay" role="alertdialog" data-ta="sohbet.komutIzni" hidden></div>
   <div id="degisen" hidden></div>
   <form id="yaz">
-    <textarea id="metin" rows="2" aria-label="Şefe mesaj" placeholder="Şefe ne yapmasını istediğini yaz"></textarea>
-    <div><small>Enter gönderir, Shift+Enter alt satıra geçer</small><button id="gonder" class="ana">Gönder</button><button id="durdur" class="dur" type="button" hidden>Durdur</button></div>
+    <textarea id="metin" rows="2" data-ta="sohbet.mesaj" data-tp="sohbet.yaz"></textarea>
+    <div><small data-t="sohbet.tuslar"></small><button id="gonder" class="ana" data-t="sohbet.gonder"></button><button id="durdur" class="dur" type="button" data-t="sohbet.durdur" hidden></button></div>
   </form>
 </section>
 
 <div id="proje-kutu" class="kutu" popover>
-  <h3>Proje klasörü</h3>
-  <p>Şef ve gruplar bu klasörü okuyarak çalışır.</p>
-  <button id="klasor-sec" class="ana">Klasör seç…</button>
-  <form id="yol-form"><label for="yol">ya da yolunu yapıştır</label><div class="sira"><input id="yol" spellcheck="false" placeholder="C:\Projeler\uygulamam"><button>Aç</button></div></form>
+  <h3 data-t="proje.baslik"></h3>
+  <p data-t="proje.aciklama"></p>
+  <button id="klasor-sec" class="ana" data-t="proje.sec"></button>
+  <form id="yol-form"><label for="yol" data-t="proje.yapistir"></label><div class="sira"><input id="yol" spellcheck="false"><button data-t="proje.ac"></button></div></form>
 </div>
 
 <div id="muzik-kutu" class="kutu" popover>
-  <h3>Müzik</h3>
-  <div class="secim" role="radiogroup" aria-label="Müzik kaynağı">
-    <label><input type="radio" name="kaynak" value="konser"><span><b>Pixelharmonia konseri</b><small>Çalışan her grup kendi çalgısıyla parçaya katılır</small></span></label>
-    <label><input type="radio" name="kaynak" value="dosya"><span><b>Kendi müziğin</b><small>Bilgisayarındaki şarkılar</small></span></label>
+  <h3 data-t="ust.muzik"></h3>
+  <div class="secim" role="radiogroup" data-ta="muzik.kaynak">
+    <label><input type="radio" name="kaynak" value="konser"><span><b data-t="muzik.konser"></b><small data-t="muzik.konserAlt"></small></span></label>
+    <label><input type="radio" name="kaynak" value="dosya"><span><b data-t="muzik.sarkilar"></b><small data-t="muzik.sarkilarAlt"></small></span></label>
   </div>
-  <div id="liste-alani"><ul id="liste"></ul><label class="dosya">Şarkı ekle<input id="dosya" type="file" accept="audio/*" multiple></label>
-    <label class="onay"><input id="surekli" type="checkbox"> İş yokken de çalsın</label>
-    <small>Şarkılar bu tarayıcıda kalır, hiçbir yere yüklenmez.</small></div>
-  <label class="duzey">Ses <input id="duzey" type="range" min="0" max="1" step=".01"></label>
-  <small class="kaynakca">Çalgı kayıtları: FluidR3 GM (CC BY 3.0). Motor: Poyraz Pala, Orchestra (MIT).</small>
+  <div id="liste-alani"><ul id="liste"></ul><label class="dosya"><span data-t="muzik.ekle"></span><input id="dosya" type="file" accept="audio/*" multiple></label>
+    <label class="onay"><input id="surekli" type="checkbox"> <span data-t="muzik.surekli"></span></label>
+    <small data-t="muzik.gizlilik"></small></div>
+  <div id="prova-alani"><h4 data-t="muzik.prova"></h4><small data-t="muzik.provaAlt"></small><div id="prova"></div></div>
+  <label class="duzey"><span data-t="muzik.duzey"></span> <input id="duzey" type="range" min="0" max="1" step=".01"></label>
+  <small class="kaynakca" data-t="muzik.kaynakca"></small>
 </div>
 
 <div id="izin-kutu" class="kutu" popover>
-  <h3>Yazma izni</h3>
-  <p>Açınca ajanlar projenin <b>kopyasında</b> dosya değiştirebilir. Sen farkı görüp "Uygula" demeden projene hiçbir şey geçmez. Komutları tek tek sana sorar.</p>
-  <p>Klasörün git deposu olması gerekir. Commit atılmaz.</p>
+  <h3 data-t="ust.izin"></h3>
+  <p data-t="izin.aciklama"></p>
+  <p data-t="izin.git"></p>
   <button id="izin-ver" class="ana"></button>
 </div>
 
 <div id="kota-kutu" class="kutu genis-kutu" popover>
-  <div class="ust"><h3>Kullanım</h3><button id="kota-yenile" class="ince">Yenile</button></div>
-  <h5>Kalan kota</h5><div id="kotalar"></div>
-  <div class="ust"><h5>Grupların harcaması</h5><select id="gun" aria-label="Dönem"><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option></select></div>
+  <div class="ust"><h3 data-t="ust.kullanim"></h3><button id="kota-yenile" class="ince" data-t="genel.yenile"></button></div>
+  <h5 data-t="kota.kalan"></h5><div id="kotalar"></div>
+  <div class="ust"><h5 data-t="kota.harcama"></h5><select id="gun" data-ta="kota.donem"><option value="7"></option><option value="30"></option></select></div>
   <div id="harcama"></div>
-  <small>Yalnız Pixelharmonia'daki işler sayılır. Mesajların kendisi kaydedilmez.</small>
+  <small data-t="kota.not"></small>
 </div>
 
 <dialog id="fark" aria-labelledby="fark-baslik">
-  <div class="ust"><h3 id="fark-baslik">Değişen dosyalar</h3><button id="fark-kapat" class="ince">Kapat</button></div>
+  <div class="ust"><h3 id="fark-baslik" data-t="fark.baslik"></h3><button id="fark-kapat" class="ince" data-t="genel.kapat"></button></div>
   <div class="fark-ic"><ul id="fark-liste"></ul><pre id="fark-metin" tabindex="0"></pre></div>
-  <div class="fark-alt"><small>İşaretli dosyalar projene yazılır. Commit atılmaz, geri alabilirsin.</small><button id="vazgec">İşaretlilerden vazgeç</button><button id="uygula" class="ana">Projeye uygula</button></div>
+  <div class="fark-alt"><small data-t="fark.not"></small><button id="vazgec" data-t="fark.vazgec"></button><button id="uygula" class="ana" data-t="fark.uygula"></button></div>
 </dialog>
 
 <div id="grup-kutu" class="kutu" popover></div>

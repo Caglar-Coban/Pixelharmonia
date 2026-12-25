@@ -1,5 +1,7 @@
 import json
+import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -10,7 +12,7 @@ from unittest import mock
 import urllib.error
 import urllib.request
 
-from pixelharmonia import konser as konser_modulu, sunucu
+from pixelharmonia import dil, konser as konser_modulu, ortam, sunucu
 from pixelharmonia.engine import providers
 from pixelharmonia.konser import Konser
 
@@ -25,7 +27,10 @@ class Temel(unittest.TestCase):
         self.klasor = tempfile.TemporaryDirectory()
         self.addCleanup(self.klasor.cleanup)
         self.addCleanup(providers.resume)
-        self.yol, self.gelen, self.yanitlar = Path(self.klasor.name), [], {}
+        self.yol, self.gelen, self.yanitlar = Path(self.klasor.name).resolve(), [], {}
+        yama = mock.patch.object(dil, "sistem_dili", lambda: "tr")
+        yama.start()
+        self.addCleanup(yama.stop)
 
     def konser(self, calistir=None):
         def sahte(gorev, proje, metin, oturum):
@@ -111,7 +116,7 @@ class SefDongusu(Temel):
         for metin in ("m1", "m2"):
             k.mesaj(metin)
             self.bekle(k)
-        self.assertIn("Pixelharmonia'nın şefisin", self.gelen[0][1])
+        self.assertIn("You are the Chief of Pixelharmonia", self.gelen[0][1])
         self.assertEqual(self.gelen[1][1], "m2")
 
     def test_sef_bos_koltuga_grup_cagirir(self):
@@ -294,6 +299,57 @@ class Sunucu(Temel):
     def test_web_klasorunun_disi_verilmez(self):
         for yol in ("/../package.json", "/%2e%2e/package.json", "/..\\package.json", "/C:/Windows/win.ini"):
             self.assertEqual(self.iste(yol)[0], 404, yol)
+
+
+class Diller(Temel):
+    def test_her_dil_tam_ve_yer_tutucular_ayni(self):
+        ingilizce = dil.METINLER["en"]
+        self.assertGreaterEqual(set(dil.METINLER), {"en", "tr", "de", "es", "fr", "pt", "ru", "ja", "ko", "zh"})
+        for kod, metinler in dil.METINLER.items():
+            self.assertEqual(set(metinler), set(ingilizce), kod)
+            for anahtar, metin in metinler.items():
+                self.assertTrue(metin.strip(), (kod, anahtar))
+                self.assertEqual(sorted(re.findall(r"\{\w+\}", metin)), sorted(re.findall(r"\{\w+\}", ingilizce[anahtar])), (kod, anahtar))
+
+    def test_koddaki_her_metin_tabloda_var(self):
+        kok = Path(dil.__file__).parents[1]
+        dosyalar = [*(kok / "pixelharmonia").rglob("*.py"), *(kok / "web" / "src").glob("*.js"), kok / "web" / "index.html"]
+        metin = "\n".join(d.read_text(encoding="utf-8") for d in dosyalar)
+        bulunan = set(re.findall(r"""\bt\(["']([a-z]+\.\w+)["']""", metin)) | set(re.findall(r'data-t\w?="([a-z]+\.\w+)"', metin))
+        self.assertGreater(len(bulunan), 150)
+        self.assertEqual(bulunan - set(dil.METINLER["en"]), set())
+        birlesen = {f"kota.{a}" for a in ("grup", "mesaj", "girdi", "onbellek", "cikti", "sure")} | {"sohbet.hataSure", "sohbet.durduSure", "fark.new", "fark.changed", "fark.deleted"}
+        kullanilmayan = {a for a in dil.METINLER["en"] if a not in metin and a not in birlesen and not a.startswith(("grup.", "calgi.", "efor."))}
+        self.assertEqual(kullanilmayan, set())
+
+    def test_secim_saklanir_ve_otomatik_dil_onu_ezmez(self):
+        k = self.konser()
+        self.assertIsNone(k.dil)
+        k.dil_sec("de", otomatik=True)
+        self.assertEqual((k.dil, dil.secili()), (None, "de"))
+        k.dil_sec("en")
+        k.dil_sec("fr", otomatik=True)
+        self.assertEqual(dil.secili(), "en")
+        with self.assertRaisesRegex(ValueError, "Chief"):
+            k.proje_sec(self.klasor.name)
+            k.mesaj("x")
+        self.assertEqual(self.konser().dil, "en")
+        with self.assertRaises(ValueError):
+            k.dil_sec("../x")
+
+
+@unittest.skipIf(sys.platform == "win32", "Linux ve macOS")
+class Posix(Temel):
+    def test_menuden_acilinca_kabugun_yolu_bulunur(self):
+        kabuk = self.yol / "kabuk"
+        kabuk.write_text('#!/bin/sh\nPATH=/ozel/yol:/usr/bin exec /bin/sh -c "$2"\n')
+        kabuk.chmod(0o755)
+        with mock.patch.dict("os.environ", {"PATH": "/usr/bin", "SHELL": str(kabuk)}):
+            ortam.yolu_tamamla()
+            yollar = os.environ["PATH"].split(":")
+        self.assertEqual(yollar[0], "/usr/bin")
+        self.assertIn("/ozel/yol", yollar)
+        self.assertEqual(len(yollar), len(set(yollar)))
 
 
 if __name__ == "__main__":

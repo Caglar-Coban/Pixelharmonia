@@ -11,12 +11,13 @@ from pathlib import Path
 import re
 import time
 
+from .dil import t
 from .engine.providers import CATALOG_TIMEOUT, _executable, _invoke, _json_events
 
 TOKENLER = ("input", "cached", "output")
 CLAUDE = re.compile(r"Current (session|week)(?: \((.+?)\))?: (\d+)% used(?:.*? resets (.+?) \(.+?\))?")
-AGY = {"weekly limit remaining": "haftalık", "five hour limit remaining": "5 saatlik"}
-PENCERE = {300: "5 saatlik", 10080: "haftalık"}
+BES_SAAT, HAFTA = 300, 10080  # Dakika; adını arayüz yazar.
+AGY = {"weekly limit remaining": HAFTA, "five hour limit remaining": BES_SAAT}
 
 
 def kaydet(dosya, rol, secim, saniye, tokenler, tamam):
@@ -65,8 +66,7 @@ def claude_kota():
                     timeout=CATALOG_TIMEOUT)
     satirlar = []
     for pencere, modeller, kullanilan, yenilenme in CLAUDE.findall(sonuc.stdout):
-        ad = "5 saatlik" if pencere == "session" else "haftalık"
-        satirlar.append({"ad": ad if modeller in ("", "all models") else f"{modeller}, {ad}", "kalan": 100 - int(kullanilan),
+        satirlar.append({"ad": "" if modeller == "all models" else modeller, "pencere": BES_SAAT if pencere == "session" else HAFTA, "kalan": 100 - int(kullanilan),
                          "yenilenme": _claude_yenilenme(yenilenme) if yenilenme else None})
     return satirlar
 
@@ -77,8 +77,8 @@ def agy_kota():
         modeller, sinir, kalan, yenilenme = [*re.split(r"\t| {2,}", satir.strip()), "", "", "", ""][:4]
         if re.fullmatch(r"\d+%", kalan):
             an = datetime.fromisoformat(yenilenme.replace("Z", "+00:00")).timestamp() if yenilenme else None
-            ad = {"Gemini Models": "Gemini", "Claude and GPT models": "Claude ve GPT"}.get(modeller, modeller)
-            satirlar.append({"ad": f"{ad}, {AGY.get(sinir.lower(), sinir)}", "kalan": int(kalan[:-1]), "yenilenme": an})
+            ad = {"Gemini Models": "Gemini", "Claude and GPT models": "Claude, GPT"}.get(modeller, modeller)
+            satirlar.append({"ad": ad, "pencere": AGY.get(sinir.lower(), sinir), "kalan": int(kalan[:-1]), "yenilenme": an})
     return satirlar
 
 
@@ -97,7 +97,7 @@ def codex_kota():
     sinirlar, satirlar = max(bulunan, key=lambda b: b[0])[1], []
     for s in filter(None, (sinirlar.get("primary"), sinirlar.get("secondary"))):
         bitti = s["resets_at"] <= time.time()
-        satirlar.append({"ad": PENCERE.get(s["window_minutes"], f"{s['window_minutes']} dakikalık"),
+        satirlar.append({"ad": "", "pencere": s["window_minutes"],
                          "kalan": 100 if bitti else round(100 - s["used_percent"]), "yenilenme": None if bitti else s["resets_at"]})
     return satirlar
 
@@ -106,9 +106,9 @@ def kotalar(kurulu):
     def oku(saglayici):
         try:
             satirlar = {"claude": claude_kota, "antigravity": agy_kota, "codex": codex_kota}[saglayici]()
-            return {"saglayici": saglayici, "satirlar": satirlar, "neden": "" if satirlar else "Kota bilgisi vermedi."}
+            return {"saglayici": saglayici, "satirlar": satirlar, "neden": "" if satirlar else t("kota.yok")}
         except Exception as hata:  # Kota okunamadı diye ekran boş kalmasın.
-            return {"saglayici": saglayici, "satirlar": [], "neden": f"Okunamadı: {str(hata)[:150]}"}
+            return {"saglayici": saglayici, "satirlar": [], "neden": t("kota.okunamadi", detay=str(hata)[:150])}
     kurulu = [s for s in kurulu if s != "opencode"]
     with ThreadPoolExecutor(3) as havuz:
         return list(havuz.map(oku, kurulu))
