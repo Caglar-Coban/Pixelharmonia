@@ -104,4 +104,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$(ls paketler | wc -l)" = 4
-          gh release create "$GITHUB_REF_NAME" paketler/* --verify-tag --title "Pixelharmonia $GITHUB_REF_NAME" --notes-file paket/surum-notu.md
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "Pixelharmonia $GITHUB_REF_NAME" --notes-file paket/surum-notu.md
+          gh release upload "$GITHUB_REF_NAME" paketler/* --clobber
