@@ -32,13 +32,13 @@ export const finalIptal = () => { final = null }
 // ---- Kullanıcının müziği: dosyalar bu tarayıcıda (IndexedDB) kalır, hiçbir yere gönderilmez
 const calar = new Audio(); // Uygulamayla gelen şarkılar; `bpm` bilinirse şef ona göre yönetir.
 const HAZIR = [{ id: 'orchestra', ad: 'Orchestra', bpm: 75, yol: 'orchestra.mp3' }]
-let liste = HAZIR, sira = 0, suruyor = false, solma, adres, calsin = false, yukleme = 0, yukleniyor = false
+let liste = HAZIR, sira = 0, suruyor = false, solma, adres, calsin = false, elle = false, yukleme = 0, yukleniyor = false
 const vt = new Promise((tamam, hata) => { const i = indexedDB.open('pixelharmonia', 1); i.onupgradeneeded = () => i.result.createObjectStore('muzik', { keyPath: 'id', autoIncrement: true }); i.onsuccess = () => tamam(i.result); i.onerror = () => hata(i.error) })
 const depo = async (mod, f) => { const t = (await vt).transaction('muzik', mod), r = f(t.objectStore('muzik')); return new Promise((tamam, hata) => { t.oncomplete = () => tamam(r.result); t.onabort = t.onerror = () => hata(t.error) }) }
 export const muzikler = () => ({ liste: liste.map(({ id, ad, yol }) => ({ id, ad, hazir: !!yol })), sira, caliyor: !calar.paused })
 export async function muzikYukle() { const simdiki = adres ? liste[sira]?.id : ayar.sarki; liste = [...HAZIR, ...await depo('readonly', d => d.getAll())]; sira = Math.max(0, liste.findIndex(m => m.id === simdiki)) }
 export async function muzikEkle(dosyalar) { for (const d of dosyalar) await depo('readwrite', s => s.add({ ad: d.name.replace(/\.[^.]+$/, ''), veri: d })); await muzikYukle() }
-export async function muzikSil(id) { const simdiki = liste[sira]?.id; if (id === simdiki) ayar.sarki = HAZIR[0].id; await depo('readwrite', s => s.delete(id)); await muzikYukle(); if (id === simdiki) { birak(); uygula() } else sira = Math.max(0, liste.findIndex(m => m.id === simdiki)) }
+export async function muzikSil(id) { const simdiki = liste[sira]?.id; if (id === simdiki) ayar.sarki = HAZIR[0].id; await depo('readwrite', s => s.delete(id)); await muzikYukle(); if (id === simdiki) { birak(); uygula(false) } else sira = Math.max(0, liste.findIndex(m => m.id === simdiki)) }
 export function muzikSec(id) { sira = Math.max(0, liste.findIndex(m => m.id === id)); ayar.sarki = id; birak(); uygula(true) }
 function birak() { yukleme++; yukleniyor = false; calar.pause(); calar.removeAttribute('src'); URL.revokeObjectURL(adres); adres = null; sarki.konum = null }
 async function yukle() {
@@ -49,16 +49,17 @@ async function yukle() {
 let bildir = () => {}
 export const muzikDegisince = f => { bildir = f }
 calar.onplay = calar.onpause = () => { const { bpm } = liste[sira] ?? {}; if (!adres || calar.paused || !bpm) sarki.konum = null; else Object.assign(sarki, { bpm, konum: () => calar.currentTime }); bildir() }
-calar.onended = () => { if (!adres) return; sira = (sira + 1) % (liste.length || 1); birak(); uygula() }
+calar.onended = () => { if (!adres) return; sira = (sira + 1) % (liste.length || 1); birak(); uygula(false) }
 calar.onerror = () => { if (!adres) return; const ad = liste[sira]?.ad; birak(); bildir(t('muzik.calinamadi', { ad })) }
 
-export function calismaDegisti(deger) { suruyor = deger; uygula() }
-/** Ayarları sese geçirir. `dinle`: kullanıcı parçayı elle seçti, iş olmasa da çalsın. */
-export function uygula(dinle = false) {
+export function calismaDegisti(deger) { if (deger === suruyor) return; suruyor = deger; uygula(false) }
+/** Ayarları sese geçirir. `dinle`: true kullanıcı parçayı elle seçti, iş olmasa da çalsın; false bıraktı; verilmezse olduğu gibi kalır. */
+export function uygula(dinle = elle) {
+  elle = dinle && ayar.kaynak === 'dosya' && !prova.size
   localStorage.setItem('muzik', JSON.stringify(ayar))
   const duzey = ayar.sessiz ? 0 : ayar.duzey ** 1.6
   if (ctx) seviye.gain.setTargetAtTime(duzey * 1.4, ctx.currentTime, .08)
-  const bas = calar.volume; calsin = !(prova.size && !suruyor) && ayar.kaynak === 'dosya' && !ayar.sessiz && (suruyor || ayar.surekli || dinle)
+  const bas = calar.volume; calsin = !(prova.size && !suruyor) && ayar.kaynak === 'dosya' && !ayar.sessiz && (suruyor || ayar.surekli || elle)
   clearInterval(solma)
   if (calsin) { if (!adres) { if (!yukleniyor) yukle() } else if (calar.paused) calar.play().catch(() => {}) }
   const hedef = calsin ? duzey : 0; let n = 0
@@ -68,5 +69,5 @@ export function uygula(dinle = false) {
 export async function sina() {
   const eski = { ...ayar }; Object.assign(ayar, { kaynak: 'dosya', duzey: .02, sessiz: false }); sesAc(); await hazir; uygula(true)
   for (let i = 0; i < 80 && !(calar.currentTime > .5 && adres); i++) await new Promise(r => setTimeout(r, 100))
-  const son = { calgi: Object.keys(ornek).length, sure: Math.round(calar.duration), konum: calar.currentTime, tempo: !!sarki.konum }; Object.assign(ayar, eski); uygula(); return son
+  const son = { calgi: Object.keys(ornek).length, sure: Math.round(calar.duration), konum: calar.currentTime, tempo: !!sarki.konum }; Object.assign(ayar, eski); uygula(false); return son
 }

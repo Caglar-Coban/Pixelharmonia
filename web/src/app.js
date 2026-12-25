@@ -271,7 +271,7 @@ function muzikYaz(hata) {
   if (hata) bildir(hata, { kotu: true }); const { liste, sira, caliyor } = ses.muzikler(), a = ses.ayar
   $('#muzik b').textContent = a.kaynak === 'konser' ? t('muzik.konserKisa') : liste[sira].ad; $('#sessiz').textContent = t(a.sessiz ? 'ust.sesAc' : 'ust.sustur'); $('#sessiz').ariaPressed = a.sessiz
   $(`[name=kaynak][value=${a.kaynak}]`).checked = true; $('#liste-alani').hidden = a.kaynak !== 'dosya'; $('#duzey').value = a.duzey; $('#surekli').checked = a.surekli
-  $('#liste').replaceChildren(...liste.map((m, i) => { const l = el('li', i === sira ? 'simdi' : '', dugme(i === sira && caliyor ? 'cal dur' : 'cal', m.ad, () => { if (i === sira && caliyor) ses.uygula(); else ses.muzikSec(m.id); muzikYaz() }), m.hazir ? '' : dugme('ince', t('genel.sil'), async () => { await ses.muzikSil(m.id); muzikYaz() })); if (!m.hazir) l.lastChild.setAttribute('aria-label', t('muzik.sarkiSil', m)); return l }))
+  $('#liste').replaceChildren(...liste.map((m, i) => { const l = el('li', i === sira ? 'simdi' : '', dugme(i === sira && caliyor ? 'cal dur' : 'cal', m.ad, () => { if (i === sira && caliyor) ses.uygula(false); else ses.muzikSec(m.id); muzikYaz() }), m.hazir ? '' : dugme('ince', t('genel.sil'), async () => { await ses.muzikSil(m.id); muzikYaz() })); if (!m.hazir) l.lastChild.setAttribute('aria-label', t('muzik.sarkiSil', m)); return l }))
 }
 // Prova: gruplar iş yokken elle açılıp kapanır; iş başlayınca kendiliğinden susar.
 const provaYaz = () => { document.querySelectorAll('#prova button').forEach(b => { b.disabled = D.calisiyor; b.ariaPressed = b.dataset.id ? ses.prova.has(b.dataset.id) : ses.prova.size === ROLLER.length }); $('#prova').lastChild.textContent = t(ses.prova.size ? 'muzik.hepsiniSustur' : 'muzik.hepsiniAc') }
