@@ -1,0 +1,14 @@
+{
+  "name": "pixelharmonia-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/app.js src/app.css --bundle --minify --target=chrome120,firefox128,safari17.4 --loader:.woff2=file --loader:.woff=empty --loader:.svg=file --asset-names=[name] --outdir=dist && node -e \"for (const [a, b] of [['index.html', 'index.html'], ['ses/ornekler.json', 'ornekler.json']]) fs.copyFileSync(a, 'dist/' + b)\""
+  },
+  "devDependencies": {
+    "@fontsource/pixelify-sans": "^5.3.1",
+    "dompurify": "^3.2.0",
+    "esbuild": "^0.28.2",
+    "marked": "^16.0.0"
+  }
+}

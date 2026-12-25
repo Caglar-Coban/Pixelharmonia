@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Pixelharmonia</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23e3b04b' d='M6 2h7v2H8v7H6z'/%3E%3Cpath fill='%23e3b04b' d='M3 10h5v4H3zM11 4h2v5h-2zM9 8h4v4H9z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+<body>
+<header>
+  <h1>Pixelharmonia</h1>
+  <button id="proje" class="duz" popovertarget="proje-kutu"><i>Proje</i><b>Klasör seç</b></button>
+  <button id="izin" class="duz" popovertarget="izin-kutu"><i>Yazma izni</i><b>Kapalı</b></button>
+  <span class="bos"></span>
+  <button id="genis" class="duz" aria-pressed="false" title="Yan panelleri gizle (F)">Sahneyi büyüt</button>
+  <button id="kota" class="duz" popovertarget="kota-kutu">Kullanım</button>
+  <button id="muzik" class="duz" popovertarget="muzik-kutu"><i>Müzik</i><b></b></button>
+  <button id="sessiz" class="duz kare" aria-pressed="false"></button>
+</header>
+
+<aside id="kulis" aria-label="Kulis">
+  <div class="baslik"><h2>Kulis</h2><button id="yenile" class="ince" title="Kurulu modelleri yeniden ara">Yenile</button></div>
+  <div class="sekme" role="tablist"><button role="tab" id="s-modeller" aria-controls="modeller-alani" aria-selected="true">Modeller</button><button role="tab" id="s-korolar" aria-controls="korolar-alani" aria-selected="false">Korolarım</button></div>
+  <div id="modeller-alani" role="tabpanel" aria-labelledby="s-modeller"><p id="kulis-ipucu"></p><div id="modeller"></div></div>
+  <div id="korolar-alani" role="tabpanel" aria-labelledby="s-korolar" hidden><div id="korolar"></div>
+    <form id="koro-form"><label for="koro-ad">Sahnedeki düzeni kaydet</label><div class="sira"><input id="koro-ad" maxlength="60" placeholder="Koronun adı"><button>Kaydet</button></div></form></div>
+  <label class="anahtar"><input id="doldur" type="checkbox"><span>Boş koltukları şef doldurabilsin</span></label>
+</aside>
+
+<main>
+  <div id="cerceve">
+    <canvas id="sahne" role="img" aria-label="Konser sahnesi"></canvas>
+    <div id="etiketler" aria-hidden="true"></div>
+    <div id="rozetler"></div>
+    <p id="altyazi" aria-live="polite"></p>
+  </div>
+  <div id="koltuklar" role="group" aria-label="Orkestra koltukları"></div>
+</main>
+
+<section id="sohbet" aria-label="Şefle sohbet">
+  <div class="baslik"><h2>Şefle sohbet</h2><button id="yeni" class="ince">Yeni konser</button></div>
+  <div id="akis" tabindex="0" aria-label="Mesajlar"></div>
+  <button id="asagi" hidden>Yeni mesaj var</button>
+  <div id="onay" role="alertdialog" aria-label="Komut izni" hidden></div>
+  <div id="degisen" hidden></div>
+  <form id="yaz">
+    <textarea id="metin" rows="2" aria-label="Şefe mesaj" placeholder="Şefe ne yapmasını istediğini yaz"></textarea>
+    <div><small>Enter gönderir, Shift+Enter alt satıra geçer</small><button id="gonder" class="ana">Gönder</button><button id="durdur" class="dur" type="button" hidden>Durdur</button></div>
+  </form>
+</section>
+
+<div id="proje-kutu" class="kutu" popover>
+  <h3>Proje klasörü</h3>
+  <p>Şef ve gruplar bu klasörü okuyarak çalışır.</p>
+  <button id="klasor-sec" class="ana">Klasör seç…</button>
+  <form id="yol-form"><label for="yol">ya da yolunu yapıştır</label><div class="sira"><input id="yol" spellcheck="false" placeholder="C:\Projeler\uygulamam"><button>Aç</button></div></form>
+</div>
+
+<div id="muzik-kutu" class="kutu" popover>
+  <h3>Müzik</h3>
+  <div class="secim" role="radiogroup" aria-label="Müzik kaynağı">
+    <label><input type="radio" name="kaynak" value="konser"><span><b>Pixelharmonia konseri</b><small>Çalışan her grup kendi çalgısıyla parçaya katılır</small></span></label>
+    <label><input type="radio" name="kaynak" value="dosya"><span><b>Kendi müziğin</b><small>Bilgisayarındaki şarkılar</small></span></label>
+  </div>
+  <div id="liste-alani"><ul id="liste"></ul><label class="dosya">Şarkı ekle<input id="dosya" type="file" accept="audio/*" multiple></label>
+    <label class="onay"><input id="surekli" type="checkbox"> İş yokken de çalsın</label>
+    <small>Şarkılar bu tarayıcıda kalır, hiçbir yere yüklenmez.</small></div>
+  <label class="duzey">Ses <input id="duzey" type="range" min="0" max="1" step=".01"></label>
+  <small class="kaynakca">Çalgı kayıtları: FluidR3 GM (CC BY 3.0). Motor: Poyraz Pala, Orchestra (MIT).</small>
+</div>
+
+<div id="izin-kutu" class="kutu" popover>
+  <h3>Yazma izni</h3>
+  <p>Açınca ajanlar projenin <b>kopyasında</b> dosya değiştirebilir. Sen farkı görüp "Uygula" demeden projene hiçbir şey geçmez. Komutları tek tek sana sorar.</p>
+  <p>Klasörün git deposu olması gerekir. Commit atılmaz.</p>
+  <button id="izin-ver" class="ana"></button>
+</div>
+
+<div id="kota-kutu" class="kutu genis-kutu" popover>
+  <div class="ust"><h3>Kullanım</h3><button id="kota-yenile" class="ince">Yenile</button></div>
+  <h5>Kalan kota</h5><div id="kotalar"></div>
+  <div class="ust"><h5>Grupların harcaması</h5><select id="gun" aria-label="Dönem"><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option></select></div>
+  <div id="harcama"></div>
+  <small>Yalnız Pixelharmonia'daki işler sayılır. Mesajların kendisi kaydedilmez.</small>
+</div>
+
+<dialog id="fark" aria-labelledby="fark-baslik">
+  <div class="ust"><h3 id="fark-baslik">Değişen dosyalar</h3><button id="fark-kapat" class="ince">Kapat</button></div>
+  <div class="fark-ic"><ul id="fark-liste"></ul><pre id="fark-metin" tabindex="0"></pre></div>
+  <div class="fark-alt"><small>İşaretli dosyalar projene yazılır. Commit atılmaz, geri alabilirsin.</small><button id="vazgec">İşaretlilerden vazgeç</button><button id="uygula" class="ana">Projeye uygula</button></div>
+</dialog>
+
+<div id="grup-kutu" class="kutu" popover></div>
+<div id="bildirim" role="status"></div>
+<div id="kopuk" role="alert" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

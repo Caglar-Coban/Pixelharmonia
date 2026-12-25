@@ -1,0 +1,9 @@
+__pycache__/
+node_modules/
+web/dist/
+ses/.ham/
+web/ses/.ham/
+.venv/
+build/
+dist/
+*.spec
