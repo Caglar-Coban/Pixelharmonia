@@ -23,11 +23,11 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" -q .head_sha)" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" -q .sha)"
       - uses: actions/download-artifact@v4
         with: { path: paketler, merge-multiple: true, pattern: Pixelharmonia-*, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}" }
-      - run: sudo apt-get update && sudo apt-get install -y libegl1 libwayland-server0 libnss3 libasound2t64 libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxkbfile1 libxdamage1 libxcomposite1 libxrandr2 libxtst6
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libgbm1 libegl1 libwayland-server0 libnss3 libasound2t64 libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxkbfile1 libxdamage1 libxcomposite1 libxrandr2 libxtst6
       - name: Open the Linux package on this newer Ubuntu
         run: |
           mkdir dene && tar xzf paketler/Pixelharmonia-Linux.tar.gz -C dene
-          QT_QPA_PLATFORM=offscreen dene/Pixelharmonia/Pixelharmonia --self-test "$PWD/result.json" || true
+          QT_QPA_PLATFORM=xcb xvfb-run -a dene/Pixelharmonia/Pixelharmonia --self-test "$PWD/result.json" || true
           cat result.json
           python3 -c "import json; r = json.load(open('result.json')); assert not r.get('hata') and r['sarki']['calgi'] == 18 and r['sarki']['konum'] > .5, r"
       - run: |

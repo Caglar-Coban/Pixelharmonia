@@ -12,7 +12,7 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, name: Windows }
-          - { os: macos-latest, name: macOS-AppleSilicon }
+          - { os: macos-15, name: macOS-AppleSilicon }
           - { os: macos-15-intel, name: macOS-Intel }
           - { os: ubuntu-22.04, name: Linux }
     runs-on: ${{ matrix.os }}
@@ -82,10 +82,10 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: Pixelharmonia-Linux }
-      - run: sudo apt-get update && sudo apt-get install -y libegl1 libwayland-server0 libnss3 libasound2t64 libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxkbfile1 libxdamage1 libxcomposite1 libxrandr2 libxtst6
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libgbm1 libegl1 libwayland-server0 libnss3 libasound2t64 libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxkbfile1 libxdamage1 libxcomposite1 libxrandr2 libxtst6
       - run: |
           tar xzf Pixelharmonia-Linux.tar.gz
-          QT_QPA_PLATFORM=offscreen Pixelharmonia/Pixelharmonia --self-test "$PWD/result.json" || true
+          QT_QPA_PLATFORM=xcb xvfb-run -a Pixelharmonia/Pixelharmonia --self-test "$PWD/result.json" || true
           cat result.json
           python3 -c "import json; r = json.load(open('result.json')); assert not r.get('hata') and r['sarki']['calgi'] == 18 and r['sarki']['konum'] > .5, r"
 
