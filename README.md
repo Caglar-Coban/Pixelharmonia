@@ -80,7 +80,7 @@ Up to three sections read at the same time. A section that writes plays alone.
 | Mac with Intel chip | [Pixelharmonia-macOS-Intel.zip](https://github.com/Caglar-Coban/Pixelharmonia/releases/latest/download/Pixelharmonia-macOS-Intel.zip) | Same as above |
 | Linux (x64) | [Pixelharmonia-Linux.tar.gz](https://github.com/Caglar-Coban/Pixelharmonia/releases/latest/download/Pixelharmonia-Linux.tar.gz) | `tar xzf Pixelharmonia-Linux.tar.gz && Pixelharmonia/Pixelharmonia` |
 
-The warnings appear because the app is not signed with a paid certificate. The packages are built from this repository by GitHub Actions. You also need at least one signed-in tool: [Claude Code](https://code.claude.com/docs) or [Antigravity](https://antigravity.google). If the window does not open on Linux, install `libxcb-cursor0`.
+The warnings appear because the app is not signed with a paid certificate. The packages are built from this repository by GitHub Actions. You also need at least one signed-in tool: [Claude Code](https://code.claude.com/docs) or [Antigravity](https://antigravity.google). If the window does not open on Linux, install `libxcb-cursor0` and `libwayland-server0`.
 
 [All versions](https://github.com/Caglar-Coban/Pixelharmonia/releases)
 

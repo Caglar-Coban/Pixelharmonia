@@ -82,7 +82,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: Pixelharmonia-Linux }
-      - run: sudo apt-get update && sudo apt-get install -y libegl1 libnss3 libasound2t64 libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxkbfile1 libxdamage1 libxcomposite1 libxrandr2 libxtst6
+      - run: sudo apt-get update && sudo apt-get install -y libegl1 libwayland-server0 libnss3 libasound2t64 libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxkbfile1 libxdamage1 libxcomposite1 libxrandr2 libxtst6
       - run: |
           tar xzf Pixelharmonia-Linux.tar.gz
           QT_QPA_PLATFORM=offscreen Pixelharmonia/Pixelharmonia --self-test "$PWD/result.json" || true

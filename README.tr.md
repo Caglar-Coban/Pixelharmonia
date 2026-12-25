@@ -49,7 +49,7 @@ Pixelharmonia, yapay zekâ ajanlarından bir ekip yönettiğin masaüstü uygula
 | Intel işlemcili Mac | [Pixelharmonia-macOS-Intel.zip](https://github.com/Caglar-Coban/Pixelharmonia/releases/latest/download/Pixelharmonia-macOS-Intel.zip) | Üsttekiyle aynı |
 | Linux (x64) | [Pixelharmonia-Linux.tar.gz](https://github.com/Caglar-Coban/Pixelharmonia/releases/latest/download/Pixelharmonia-Linux.tar.gz) | `tar xzf Pixelharmonia-Linux.tar.gz && Pixelharmonia/Pixelharmonia` |
 
-Uyarılar, uygulama ücretli bir sertifikayla imzalanmadığı için çıkar. Paketleri bu depodan GitHub Actions derler. Giriş yapılmış en az bir araç da gerekir: Claude Code ya da Antigravity.
+Uyarılar, uygulama ücretli bir sertifikayla imzalanmadığı için çıkar. Paketleri bu depodan GitHub Actions derler. Giriş yapılmış en az bir araç da gerekir: Claude Code ya da Antigravity. Linux'ta pencere açılmazsa `libxcb-cursor0` ve `libwayland-server0` paketlerini kur.
 
 [Bütün sürümler](https://github.com/Caglar-Coban/Pixelharmonia/releases)
 
